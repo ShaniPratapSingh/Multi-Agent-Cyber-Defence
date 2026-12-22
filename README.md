@@ -208,9 +208,8 @@ PYTHONPATH="LLM integration" .venv/bin/python "LLM integration/orchestration/tes
 
 ---
 
-## Original Research Credits & License
+## Author & License
 
-Built on the academic project *Adaptive Multi-Agent Cyber Defence Using GraphRAG and Large Language Models for Explainable Real-Time Threat Intelligence*:
-- **Anusmita Ray Chaudhuri**, **Abir Pramanick**, **Anirban Ray** — JIS College of Engineering, Kalyani, West Bengal, India (2023–27)
+- **Shani Pratap Singh** — [GitHub](https://github.com/ShaniPratapSingh)
 
 See [LICENSE.md](LICENSE.md) for license terms and third-party notices.
