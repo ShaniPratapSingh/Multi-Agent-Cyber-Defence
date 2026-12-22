@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>AegisGraph — Adaptive Multi-Agent Cyber Defense SOC</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AG</div>
+        <div>
+          <div class="brand-title">AegisGraph</div>
+          <div class="brand-subtitle">Multi-Agent GraphRAG SOC</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard sections">
+        <button type="button" class="nav-item" data-view="overview" aria-current="page">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analyze">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Analyze Alert</span>
+        </button>
+        <button type="button" class="nav-item" data-view="graphrag">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>GraphRAG Explorer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="feedback">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Feedback &amp; Policy</span>
+        </button>
+        <button type="button" class="nav-item" data-view="results">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Saved Results</span>
+        </button>
+        <button type="button" class="nav-item" data-view="ml">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>ML Benchmarks</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill-row">
+          <span class="mini-label">Multi-Agent API</span>
+          <span id="side-status-agents" class="badge badge-muted">Checking</span>
+        </div>
+        <div class="status-pill-row">
+          <span class="mini-label">GraphRAG API</span>
+          <span id="side-status-graph" class="badge badge-muted">Checking</span>
+        </div>
+        <div class="status-pill-row">
+          <span class="mini-label">Neo4j Graph</span>
+          <span id="side-status-neo4j" class="badge badge-muted">Checking</span>
+        </div>
+        <button type="button" id="btn-refresh-status" class="btn btn-ghost btn-sm full-width">
+          Refresh Status
+        </button>
+        <div class="docs-links">
+          <a href="/docs" target="_blank" rel="noopener noreferrer">Agents Swagger</a>
+          <a href="http://127.0.0.1:8002/docs" target="_blank" rel="noopener noreferrer">GraphRAG Swagger</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">System Overview</h1>
+          <p id="page-subtitle" class="subtitle">Real-time status of the Multi-Agent API, GraphRAG retrieval layer, and defensive pipeline.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="hitl-chip" title="All response recommendations require explicit human approval">
+            HITL Mode: Recommendation Only
+          </span>
+          <button type="button" id="btn-quick-analyze" class="btn btn-primary btn-sm">
+            New Alert Analysis
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content" tabindex="-1">
+        <!-- ==================== OVERVIEW ==================== -->
+        <section id="view-overview" class="view-section" aria-label="System Overview">
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-label">Multi-Agent API (:8000)</div>
+              <div id="kpi-agents-status" class="kpi-value">Checking...</div>
+              <div id="kpi-agents-meta" class="kpi-meta">Loading health check</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">GraphRAG API (:8002)</div>
+              <div id="kpi-graph-status" class="kpi-value">Checking...</div>
+              <div id="kpi-graph-meta" class="kpi-meta">Loading health check</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">ChromaDB Knowledge Base</div>
+              <div id="kpi-vector-count" class="kpi-value">—</div>
+              <div class="kpi-meta">MITRE ATT&amp;CK vectors (all-MiniLM-L6-v2)</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-label">Neo4j Knowledge Graph</div>
+              <div id="kpi-neo4j-status" class="kpi-value">Checking...</div>
+              <div id="kpi-neo4j-meta" class="kpi-meta">Fallback: ChromaDB vector-only</div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>End-to-End Multi-Agent Pipeline</h2>
+              <span class="badge badge-info">Custom Supervisor Orchestrator</span>
+            </div>
+            <p class="muted">
+              Every security alert passes sequentially through specialized agents via shared <code>AgentState</code>.
+              Observed alert evidence is kept strictly separated from retrieved GraphRAG threat intelligence.
+            </p>
+            <div class="pipeline-flow" role="list" aria-label="Multi-agent pipeline stages">
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">1</span>
+                <strong>Detection Agent</strong>
+                <span>Normalizes alert &amp; extracts observed evidence</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">2</span>
+                <strong>Threat Intel Agent</strong>
+                <span>Queries GraphRAG API (:8002)</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">3</span>
+                <strong>Correlation Agent</strong>
+                <span>Maps evidence vs. ATT&amp;CK context</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">4</span>
+                <strong>Response Agent</strong>
+                <span>Reversible actions (HITL required)</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">5</span>
+                <strong>Explanation Agent</strong>
+                <span>SOC analyst summary &amp; limits</span>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="pipeline-node" role="listitem">
+                <span class="node-step">6</span>
+                <strong>Conflict Handler</strong>
+                <span>Checks disagreement &amp; calibrates confidence</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-header">
+                <h2>Component Readiness</h2>
+              </div>
+              <ul id="overview-readiness" class="clean-list">
+                <li>
+                  <span>Multi-Agent FastAPI &amp; Gemini LLM</span>
+                  <span class="badge badge-muted" id="ready-llm">Checking</span>
+                </li>
+                <li>
+                  <span>ChromaDB Vector Store (858 ATT&amp;CK techniques)</span>
+                  <span class="badge badge-muted" id="ready-chroma">Checking</span>
+                </li>
+                <li>
+                  <span>Neo4j Graph Expansion</span>
+                  <span class="badge badge-muted" id="ready-neo4j">Checking</span>
+                </li>
+                <li>
+                  <span>Adaptive Feedback Policy Manager</span>
+                  <span class="badge badge-success">Ready</span>
+                </li>
+                <li>
+                  <span>ML Raw Datasets &amp; .joblib Models</span>
+                  <span class="badge badge-warning" id="ready-ml">Sample Only</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Quick Actions</h2>
+              </div>
+              <div class="quick-actions-grid">
+                <button type="button" class="action-tile" data-goto="analyze">
+                  <strong>Analyze Suspicious Login</strong>
+                  <span>Run the full 5-agent + GraphRAG + ConflictHandler pipeline.</span>
+                </button>
+                <button type="button" class="action-tile" data-goto="graphrag">
+                  <strong>Query MITRE Knowledge Base</strong>
+                  <span>Search ChromaDB / Neo4j directly via GraphRAG API.</span>
+                </button>
+                <button type="button" class="action-tile" data-goto="feedback">
+                  <strong>Review Adaptive Policies</strong>
+                  <span>Inspect analyst outcomes &amp; priority adjustments.</span>
+                </button>
+                <button type="button" class="action-tile" data-goto="results">
+                  <strong>Inspect Saved Runs</strong>
+                  <span>View real JSON outputs from local &amp; evaluation tests.</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== ANALYZE ALERT ==================== -->
+        <section id="view-analyze" class="view-section" hidden aria-label="Analyze Security Alert">
+          <article class="card">
+            <div class="card-header">
+              <h2>Submit Security Alert</h2>
+              <div class="preset-bar" aria-label="Synthetic alert presets">
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="ssh">SSH Brute Force</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="scan">Port Scan</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="powershell">Suspicious PowerShell</button>
+              </div>
+            </div>
+
+            <form id="analyze-form" class="form-grid">
+              <div class="field">
+                <label for="input-incident-id">Incident ID</label>
+                <input id="input-incident-id" name="incident_id" type="text" required value="SOC-DEMO-001" placeholder="e.g. SOC-DEMO-001">
+              </div>
+              <div class="field">
+                <label for="input-event-type">Event Type</label>
+                <input id="input-event-type" name="event_type" type="text" required value="suspicious_login">
+              </div>
+              <div class="field">
+                <label for="input-source-ip">Source IP</label>
+                <input id="input-source-ip" name="source_ip" type="text" value="192.168.1.10">
+              </div>
+              <div class="field">
+                <label for="input-dest-ip">Destination IP</label>
+                <input id="input-dest-ip" name="destination_ip" type="text" value="10.0.0.5">
+              </div>
+              <div class="field">
+                <label for="input-protocol">Protocol</label>
+                <input id="input-protocol" name="protocol" type="text" value="SSH">
+              </div>
+              <div class="field">
+                <label for="input-failed-attempts">Failed Attempts</label>
+                <input id="input-failed-attempts" name="failed_attempts" type="number" min="0" value="8">
+              </div>
+              <div class="field field-full">
+                <label for="input-description">Description</label>
+                <textarea id="input-description" name="description" rows="2">Multiple failed SSH login attempts detected.</textarea>
+              </div>
+
+              <div class="field field-full form-actions">
+                <button type="submit" id="btn-run-analysis" class="btn btn-primary">
+                  Run Multi-Agent Analysis
+                </button>
+                <span id="analyze-status" class="muted" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </article>
+
+          <article id="analyze-error" class="card card-error" hidden role="alert">
+            <h3>Analysis Error</h3>
+            <pre id="analyze-error-text" class="code-block"></pre>
+          </article>
+
+          <div id="analyze-result-container" hidden>
+            <div class="banner-hitl" role="note">
+              <div>
+                <strong>Human Approval Required — Recommendation Only</strong>
+                <div class="muted">No automated blocking or system changes were executed. Review the evidence and record analyst feedback below.</div>
+              </div>
+              <span id="res-priority-badge" class="badge badge-warning">priority: —</span>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="card kpi-card">
+                <div class="kpi-label">Incident ID</div>
+                <div id="res-incident-id" class="kpi-value mono">—</div>
+                <div class="kpi-meta">Processed through Supervisor</div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">Overall Confidence</div>
+                <div id="res-confidence" class="kpi-value">—</div>
+                <div class="progress-track"><div id="res-confidence-bar" class="progress-fill"></div></div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">Retrieved Techniques</div>
+                <div id="res-techniques-count" class="kpi-value">0</div>
+                <div class="kpi-meta">Context (not automatically observed)</div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">Recommended Actions</div>
+                <div id="res-actions-count" class="kpi-value">0</div>
+                <div class="kpi-meta">All marked reversible / HITL</div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Threat Summary &amp; Explanation</h2>
+                <span id="res-elapsed" class="badge badge-muted">—</span>
+              </div>
+              <p id="res-threat-summary" class="lead-text"></p>
+              <p id="res-explanation" class="muted"></p>
+            </article>
+
+            <div class="tabs">
+              <div class="tablist" role="tablist" aria-label="Investigation details">
+                <button type="button" role="tab" id="tab-response" aria-selected="true" data-panel="panel-response">Recommended Response</button>
+                <button type="button" role="tab" id="tab-evidence" aria-selected="false" data-panel="panel-evidence">Evidence Separation</button>
+                <button type="button" role="tab" id="tab-techniques" aria-selected="false" data-panel="panel-techniques">Techniques &amp; Chain</button>
+                <button type="button" role="tab" id="tab-limits" aria-selected="false" data-panel="panel-limits">Limitations</button>
+                <button type="button" role="tab" id="tab-raw" aria-selected="false" data-panel="panel-raw">Raw JSON</button>
+              </div>
+
+              <div role="tabpanel" id="panel-response" aria-labelledby="tab-response">
+                <div class="card panel-inner">
+                  <div id="res-actions-list" class="stack"></div>
+                  <div class="divider"></div>
+                  <h3>Record Analyst Outcome (Adaptive Policy Feedback)</h3>
+                  <form id="inline-feedback-form" class="form-grid">
+                    <div class="field">
+                      <label for="fb-recommendation">Strategy / Recommendation</label>
+                      <input id="fb-recommendation" type="text" required placeholder="e.g. Increase monitoring">
+                    </div>
+                    <div class="field">
+                      <label for="fb-outcome">Observed Outcome</label>
+                      <input id="fb-outcome" type="text" required placeholder="e.g. No further failed logins observed">
+                    </div>
+                    <div class="field">
+                      <label for="fb-success">Outcome Result</label>
+                      <select id="fb-success">
+                        <option value="true">Effective (Success)</option>
+                        <option value="false">Ineffective (Failure)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="fb-notes">Analyst Notes</label>
+                      <input id="fb-notes" type="text" placeholder="Optional analyst comment">
+                    </div>
+                    <div class="field field-full form-actions">
+                      <button type="submit" class="btn btn-primary btn-sm">Save Feedback to Policy Store</button>
+                      <span id="inline-fb-status" class="muted" role="status" aria-live="polite"></span>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-evidence" aria-labelledby="tab-evidence" hidden>
+                <div class="card panel-inner two-col">
+                  <div>
+                    <h3>Observed Evidence <span class="badge badge-success">From Alert</span></h3>
+                    <ul id="res-observed-list" class="item-list"></ul>
+                  </div>
+                  <div>
+                    <h3>Retrieved Knowledge <span class="badge badge-info">From GraphRAG</span></h3>
+                    <ul id="res-retrieved-list" class="item-list"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-techniques" aria-labelledby="tab-techniques" hidden>
+                <div class="card panel-inner">
+                  <h3>Retrieved MITRE ATT&amp;CK Techniques</h3>
+                  <div id="res-techniques-list" class="chip-grid"></div>
+                  <h3 class="mt">Attack Chain</h3>
+                  <div id="res-attack-chain" class="muted">No confirmed attack chain.</div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-limits" aria-labelledby="tab-limits" hidden>
+                <div class="card panel-inner">
+                  <h3>Identified Limitations &amp; Disagreements</h3>
+                  <ul id="res-limitations-list" class="bullet-list"></ul>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-raw" aria-labelledby="tab-raw" hidden>
+                <div class="card panel-inner">
+                  <pre id="res-raw-json" class="code-block"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== GRAPHRAG EXPLORER ==================== -->
+        <section id="view-graphrag" class="view-section" hidden aria-label="GraphRAG Explorer">
+          <article class="card">
+            <div class="card-header">
+              <h2>Query GraphRAG Knowledge Base</h2>
+              <div class="preset-bar">
+                <button type="button" class="btn btn-ghost btn-sm" data-query="techniques used by attackers for command execution">Command Execution</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-query="SSH brute force password guessing credential access">SSH Brute Force</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-query="PowerShell script execution and obfuscation">PowerShell</button>
+              </div>
+            </div>
+            <form id="graphrag-form" class="form-grid">
+              <div class="field field-full">
+                <label for="input-graphrag-query">Threat Intelligence Query</label>
+                <input id="input-graphrag-query" type="text" required value="techniques used by attackers for command execution">
+              </div>
+              <div class="field field-full form-actions">
+                <button type="submit" id="btn-run-graphrag" class="btn btn-primary">Search GraphRAG</button>
+                <span id="graphrag-status" class="muted" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </article>
+
+          <article id="graphrag-error" class="card card-error" hidden role="alert">
+            <h3>GraphRAG Query Error</h3>
+            <pre id="graphrag-error-text" class="code-block"></pre>
+          </article>
+
+          <div id="graphrag-results" hidden>
+            <div class="kpi-grid">
+              <article class="card kpi-card">
+                <div class="kpi-label">Vector Results</div>
+                <div id="gr-stat-vector" class="kpi-value">0</div>
+                <div class="kpi-meta">ChromaDB Top-K</div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">Relationships</div>
+                <div id="gr-stat-rels" class="kpi-value">0</div>
+                <div class="kpi-meta">Neo4j edges</div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">Attack Paths</div>
+                <div id="gr-stat-paths" class="kpi-value">0</div>
+                <div class="kpi-meta">Multi-hop traversals</div>
+              </article>
+              <article class="card kpi-card">
+                <div class="kpi-label">LLM Context Size</div>
+                <div id="gr-stat-chars" class="kpi-value">0</div>
+                <div class="kpi-meta">Characters prepared</div>
+              </article>
+            </div>
+
+            <article class="card">
+              <div class="card-header">
+                <h2 id="gr-table-caption">Ranked MITRE ATT&amp;CK Techniques</h2>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="gr-table-caption" class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>MITRE ID</th>
+                      <th>Technique</th>
+                      <th>Distance</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gr-techniques-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Prepared LLM Grounding Context</h2>
+              </div>
+              <pre id="gr-llm-context" class="code-block"></pre>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== FEEDBACK & POLICY ==================== -->
+        <section id="view-feedback" class="view-section" hidden aria-label="Feedback and Policy">
+          <div class="two-col">
+            <article class="card">
+              <div class="card-header">
+                <h2 id="policy-caption">Adaptive Response Policies</h2>
+                <button type="button" id="btn-refresh-feedback" class="btn btn-ghost btn-sm">Refresh</button>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="policy-caption" class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Strategy</th>
+                      <th>Success</th>
+                      <th>Fail</th>
+                      <th>Rate</th>
+                      <th>Adjustment</th>
+                    </tr>
+                  </thead>
+                  <tbody id="policy-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Record New Feedback</h2>
+              </div>
+              <form id="feedback-form" class="stack">
+                <div class="field">
+                  <label for="f2-incident">Incident ID</label>
+                  <input id="f2-incident" type="text" required value="SOC-MANUAL-001">
+                </div>
+                <div class="field">
+                  <label for="f2-recommendation">Strategy / Recommendation</label>
+                  <input id="f2-recommendation" type="text" required placeholder="e.g. Increase monitoring">
+                </div>
+                <div class="field">
+                  <label for="f2-action">Specific Action</label>
+                  <input id="f2-action" type="text" required placeholder="e.g. Enable SSH rate limiting">
+                </div>
+                <div class="field">
+                  <label for="f2-outcome">Outcome</label>
+                  <input id="f2-outcome" type="text" required placeholder="e.g. Activity stopped">
+                </div>
+                <div class="field">
+                  <label for="f2-success">Result</label>
+                  <select id="f2-success">
+                    <option value="true">Effective (Success)</option>
+                    <option value="false">Ineffective (Failure)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f2-notes">Analyst Feedback</label>
+                  <input id="f2-notes" type="text" placeholder="Optional notes">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">Record Feedback</button>
+                  <span id="f2-status" class="muted" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 id="history-caption">Feedback History</h2>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="history-caption" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Incident</th>
+                    <th>Recommendation</th>
+                    <th>Outcome</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== SAVED RESULTS ==================== -->
+        <section id="view-results" class="view-section" hidden aria-label="Saved Evaluation Results">
+          <article class="card">
+            <div class="card-header">
+              <h2>Saved Pipeline &amp; Verification JSONs</h2>
+              <button type="button" id="btn-refresh-results" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+            <div id="results-list" class="stack"></div>
+          </article>
+        </section>
+
+        <!-- ==================== ML BENCHMARKS ==================== -->
+        <section id="view-ml" class="view-section" hidden aria-label="ML Benchmarks">
+          <article class="card banner-warning-card">
+            <h3>Historical Sample Outputs Only — Datasets &amp; Models Not Present</h3>
+            <ul id="ml-warnings" class="bullet-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 id="ml-caption">Model Comparison (from ML Data/sample-result/model_comparison.csv)</h2>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="ml-caption" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Dataset</th>
+                    <th>Model</th>
+                    <th>Train Time (s)</th>
+                    <th>Latency (ms)</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>Macro F1</th>
+                  </tr>
+                </thead>
+                <tbody id="ml-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+{
+  "timestamp": "2026-12-21T18:25:31.374119+00:00",
+  "status": "SUCCESS",
+  "http_status": 200,
+  "execution_time_seconds": 40.666,
+  "model": "gemini-3.5-flash-lite",
+  "graphrag_mode": "ChromaDB vector-only fallback (858 MITRE ATT&CK techniques; Neo4j offline)",
+  "request": {
+    "incident_id": "E2E-LOCAL-001",
+    "alert": {
+      "event_type": "suspicious_login",
+      "source_ip": "192.168.1.10",
+      "destination_ip": "10.0.0.5",
+      "failed_attempts": 8,
+      "protocol": "SSH",
+      "description": "Multiple failed SSH login attempts detected."
+    }
+  },
+  "response": {
+    "incident_id": "E2E-LOCAL-001",
+    "threat_summary": "Security analysis of an event involving multiple failed SSH login attempts from source IP 192.168.1.10 to destination IP 10.0.0.5, with recommended investigation and hardening actions.",
+    "techniques": [
+      "SSH Hijacking (T1184)",
+      "SSH Hijacking (T1563.001)",
+      "Network Security Appliances (T1590.006)",
+      "Security Software Discovery (T1518.001)",
+      "Web Portal Capture (T1056.003)"
+    ],
+    "attack_chain": [],
+    "confidence": 0.5,
+    "recommended_response": {
+      "response_priority": "medium",
+      "recommended_actions": [
+        {
+          "action": "Review authentication logs on destination IP 10.0.0.5 for SSH activity involving source IP 192.168.1.10.",
+          "reason": "Observed evidence indicates 8 failed SSH login attempts from source IP 192.168.1.10 to destination IP 10.0.0.5, requiring further investigation to determine the scope and intent.",
+          "priority": "medium",
+          "type": "investigation",
+          "reversible": true
+        },
+        {
+          "action": "Enable enhanced monitoring and rate limiting or temporary account lockout policies for SSH services on destination systems.",
+          "reason": "Multiple failed SSH login attempts suggest potential brute-force activity, and hardening authentication configurations helps mitigate automated attacks.",
+          "priority": "medium",
+          "type": "hardening",
+          "reversible": true
+        },
+        {
+          "action": "Verify if source IP 192.168.1.10 belongs to a known administrative workstation, internal user, or authorized automated service.",
+          "reason": "Identifying the owner of the source IP helps distinguish between legitimate misconfigurations and unauthorized access attempts.",
+          "priority": "medium",
+          "type": "investigation",
+          "reversible": true
+        }
+      ],
+      "immediate_actions": [
+        "Review authentication logs on destination IP 10.0.0.5 for SSH activity involving source IP 192.168.1.10."
+      ],
+      "follow_up_actions": [
+        "Enable enhanced monitoring and rate limiting or temporary account lockout policies for SSH services on destination systems.",
+        "Verify if source IP 192.168.1.10 belongs to a known administrative workstation, internal user, or authorized automated service."
+      ],
+      "human_approval_required": true,
+      "execution_status": "recommendation_only",
+      "reasoning": "The detection results show multiple failed SSH login attempts (8 attempts) from source IP 192.168.1.10 to destination IP 10.0.0.5. Although correlation with advanced threat intelligence techniques like SSH hijacking is insufficient, the observed behavior warrants safe investigative and hardening measures to address potential brute-force or unauthorized access attempts.",
+      "confidence": 0.8,
+      "limitations": [
+        "Severity level is not explicitly provided in the alert",
+        "No confirmed malicious intent or successful compromise is established by the observed evidence"
+      ]
+    },
+    "explanation": "Security analysis of an event involving multiple failed SSH login attempts from source IP 192.168.1.10 to destination IP 10.0.0.5, with recommended investigation and hardening actions.",
+    "evidence": [
+      {
+        "source_type": "observed_evidence",
+        "content": "Event type is suspicious_login"
+      },
+      {
+        "source_type": "observed_evidence",
+        "content": "Source IP is 192.168.1.10"
+      },
+      {
+        "source_type": "observed_evidence",
+        "content": "Destination IP is 10.0.0.5"
+      },
+      {
+        "source_type": "observed_evidence",
+        "content": "Failed attempts equal 8"
+      },
+      {
+        "source_type": "observed_evidence",
+        "content": "Protocol is SSH"
+      },
+      {
+        "source_type": "observed_evidence",
+        "content": "Description states multiple failed SSH login attempts detected"
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "MITRE_VECTOR",
+          "name": "SSH Hijacking",
+          "mitre_id": "T1184",
+          "type": "attack-pattern",
+          "description": "Secure Shell (SSH) is a standard means of remote access on Linux and macOS systems. It allows a user to connect to another system via an encrypted tunnel, commonly authenticating through a password, certificate or the use of an asymmetric encryption key pair.\n\nIn order to move laterally from a compromised host, adversaries may take advantage of trust relationships established with other systems via public key authentication in active SSH sessions by hijacking an existing connection to another system. This may occur through compromising the SSH agent itself or by having access to the agent's socket. If an adversary is able to obtain root access, then hijacking SSH sessions is likely trivial. (Citation: Slideshare Abusing SSH) (Citation: SSHjack Blackhat) (Citation: Clockwork SSH Agent Hijacking) Compromising the SSH agent also provides access to intercept SSH credentials. (Citation: Welivesecurity Ebury SSH)\n\n[SSH Hijacking](https://attack.mitre.org/techniques/T1184) differs from use of [Remote Services](https://attack.mitre.org/techniques/T1021) because it injects into an existing SSH session rather than creating a new session using [Valid Accounts](https://attack.mitre.org/techniques/T1078).",
+          "retrieval_rank": 1,
+          "distance": 0.8122550845146179
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "MITRE_VECTOR",
+          "name": "SSH Hijacking",
+          "mitre_id": "T1563.001",
+          "type": "attack-pattern",
+          "description": "Adversaries may hijack a legitimate user's SSH session to move laterally within an environment. Secure Shell (SSH) is a standard means of remote access on Linux and macOS systems. It allows a user to connect to another system via an encrypted tunnel, commonly authenticating through a password, certificate or the use of an asymmetric encryption key pair.\n\nIn order to move laterally from a compromised host, adversaries may take advantage of trust relationships established with other systems via public key authentication in active SSH sessions by hijacking an existing connection to another system. This may occur through compromising the SSH agent itself or by having access to the agent's socket. If an adversary is able to obtain root access, then hijacking SSH sessions is likely trivial.(Citation: Slideshare Abusing SSH)(Citation: SSHjack Blackhat)(Citation: Clockwork SSH Agent Hijacking)(Citation: Breach Post-mortem SSH Hijack)\n\n[SSH Hijacking](https://attack.mitre.org/techniques/T1563/001) differs from use of [SSH](https://attack.mitre.org/techniques/T1021/004) because it hijacks an existing SSH session rather than creating a new session using [Valid Accounts](https://attack.mitre.org/techniques/T1078).",
+          "retrieval_rank": 2,
+          "distance": 0.820622444152832
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "MITRE_VECTOR",
+          "name": "Network Security Appliances",
+          "mitre_id": "T1590.006",
+          "type": "attack-pattern",
+          "description": "Adversaries may gather information about the victim's network security appliances that can be used during targeting. Information about network security appliances may include a variety of details, such as the existence and specifics of deployed firewalls, content filters, and proxies/bastion hosts. Adversaries may also target information about victim network-based intrusion detection systems (NIDS) or other appliances related to defensive cybersecurity operations.\n\nAdversaries may gather this information in various ways, such as direct collection actions via [Active Scanning](https://attack.mitre.org/techniques/T1595) or [Phishing for Information](https://attack.mitre.org/techniques/T1598).(Citation: Nmap Firewalls NIDS) Information about network security appliances may also be exposed to adversaries via online or other accessible data sets (ex: [Search Victim-Owned Websites](https://attack.mitre.org/techniques/T1594)). Gathering this information may reveal opportunities for other forms of reconnaissance (ex: [Search Open Technical Databases](https://attack.mitre.org/techniques/T1596) or [Search Open Websites/Domains](https://attack.mitre.org/techniques/T1593)), establishing operational resources (ex: [Develop Capabilities](https://attack.mitre.org/techniques/T1587) or [Obtain Capabilities](https://attack.mitre.org/techniques/T1588)), and/or initial access (ex: [External Remote Services](https://attack.mitre.org/techniques/T1133)).",
+          "retrieval_rank": 3,
+          "distance": 0.8593618869781494
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "MITRE_VECTOR",
+          "name": "Security Software Discovery",
+          "mitre_id": "T1518.001",
+          "type": "attack-pattern",
+          "description": "Adversaries may attempt to get a listing of security software, configurations, defensive tools, and sensors that are installed on a system or in a cloud environment. This may include things such as cloud monitoring agents and anti-virus. Adversaries may use the information from [Security Software Discovery](https://attack.mitre.org/techniques/T1518/001) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.\n\nExample commands that can be used to obtain security software information are [netsh](https://attack.mitre.org/software/S0108), <code>reg query</code> with [Reg](https://attack.mitre.org/software/S0075), <code>dir</code> with [cmd](https://attack.mitre.org/software/S0106), and [Tasklist](https://attack.mitre.org/software/S0057), but other indicators of discovery behavior may be more specific to the type of software or security system the adversary is looking for. It is becoming more common to see macOS malware perform checks for LittleSnitch and KnockKnock software.\n\nAdversaries may also utilize the [Cloud API](https://attack.mitre.org/techniques/T1059/009) to discover cloud-native security software installed on compute infrastructure, such as the AWS CloudWatch agent, Azure VM Agent, and Google Cloud Monitor agent. These agents  may collect  metrics and logs from the VM, which may be centrally aggregated in a cloud-based monitoring platform.",
+          "retrieval_rank": 4,
+          "distance": 0.8681503534317017
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "MITRE_VECTOR",
+          "name": "Web Portal Capture",
+          "mitre_id": "T1056.003",
+          "type": "attack-pattern",
+          "description": "Adversaries may install code on externally facing portals, such as a VPN login page, to capture and transmit credentials of users who attempt to log into the service. For example, a compromised login page may log provided user credentials before logging the user in to the service.\n\nThis variation on input capture may be conducted post-compromise using legitimate administrative access as a backup measure to maintain network access through [External Remote Services](https://attack.mitre.org/techniques/T1133) and [Valid Accounts](https://attack.mitre.org/techniques/T1078) or as part of the initial compromise by exploitation of the externally facing web service.(Citation: Volexity Virtual Private Keylogging)",
+          "retrieval_rank": 5,
+          "distance": 0.8835360407829285
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "NEO4J_GRAPH",
+          "name": "SSH Hijacking",
+          "mitre_id": "T1184",
+          "stix_id": null,
+          "description": null,
+          "tactics": null,
+          "neighbors": [],
+          "reverse_neighbors": [],
+          "paths": []
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "NEO4J_GRAPH",
+          "name": "SSH Hijacking",
+          "mitre_id": "T1563.001",
+          "stix_id": null,
+          "description": null,
+          "tactics": null,
+          "neighbors": [],
+          "reverse_neighbors": [],
+          "paths": []
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "NEO4J_GRAPH",
+          "name": "Network Security Appliances",
+          "mitre_id": "T1590.006",
+          "stix_id": null,
+          "description": null,
+          "tactics": null,
+          "neighbors": [],
+          "reverse_neighbors": [],
+          "paths": []
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "NEO4J_GRAPH",
+          "name": "Security Software Discovery",
+          "mitre_id": "T1518.001",
+          "stix_id": null,
+          "description": null,
+          "tactics": null,
+          "neighbors": [],
+          "reverse_neighbors": [],
+          "paths": []
+        }
+      },
+      {
+        "source_type": "retrieved_knowledge",
+        "content": {
+          "source": "NEO4J_GRAPH",
+          "name": "Web Portal Capture",
+          "mitre_id": "T1056.003",
+          "stix_id": null,
+          "description": null,
+          "tactics": null,
+          "neighbors": [],
+          "reverse_neighbors": [],
+          "paths": []
+        }
+      }
+    ],
+    "limitations": [
+      "Severity level is not explicitly provided in the alert",
+      "No MITRE ATT&CK technique is supported by the provided evidence",
+      "Retrieved MITRE ATT&CK techniques involve session hijacking or discovery rather than brute-force or failed authentication attempts",
+      "Observed evidence lacks sufficient detail to map directly to the retrieved threat intelligence patterns without making unsupported assumptions",
+      "No confirmed malicious intent or successful compromise is established by the observed evidence",
+      "No MITRE ATT&CK technique is supported directly by the observed evidence",
+      "Retrieved MITRE ATT&CK techniques involve session hijacking or discovery rather than brute-force attempts",
+      "A disagreement was detected between agent outputs and additional reasoning was requested."
+    ]
+  }
+}

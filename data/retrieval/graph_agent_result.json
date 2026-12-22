@@ -1,0 +1,26 @@
+{
+  "agent": "GraphAgent",
+  "version": "1.0",
+  "query": "techniques used by attackers for command execution",
+  "retrieval": {
+    "strategy": "Hybrid GraphRAG",
+    "vector_database": "ChromaDB",
+    "knowledge_graph": "Neo4j",
+    "vector_top_k": 5,
+    "graph_expansion_hops": 3
+  },
+  "techniques": [],
+  "relationships": [],
+  "attack_paths": [],
+  "evidence": [],
+  "llm_context": "CYBERSECURITY GRAPHRAG EVIDENCE\nUser Query: techniques used by attackers for command execution\n\n=== SEMANTIC RETRIEVAL ===\n=== KNOWLEDGE GRAPH ===",
+  "statistics": {
+    "vector_results": 0,
+    "graph_entities": 0,
+    "techniques": 0,
+    "relationships": 0,
+    "attack_paths": 0,
+    "evidence_items": 0,
+    "llm_context_characters": 146
+  }
+}
